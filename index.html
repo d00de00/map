@@ -66,8 +66,8 @@ body.night #splash { background: #000; }
   opacity: .4; transition: all .3s; }
 .check-item.active { opacity: 1; color: var(--text); }
 .check-item.done { opacity: 1; color: var(--success); }
-.check-item .icon { width: 18px; height: 18px; display: flex; align-items: center;
-  justify-content: center; font-size: 12px; }
+.check-item .icon { width: 18px; height: 18px; display: flex;
+  align-items: center; justify-content: center; font-size: 12px; }
 .check-item.active .icon { color: var(--accent); animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .splash-version { position: absolute; bottom: 24px; font-size: 11px; color: var(--text-dim); }
@@ -142,7 +142,12 @@ body.night .btn-primary { background: var(--accent); color: #000; }
 .badge.online { background: rgba(251,191,36,.15); color: var(--warning);
   border: 1px solid rgba(251,191,36,.3); }
 .empty-uploads { background: var(--bg-card); border: 1.5px dashed var(--border);
-  border-radius: var(--radius); padding: 28px 16px; text-align: center; }
+  border-radius: var(--radius); padding: 24px 16px; text-align: center; }
+.custom-pmtiles-box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.btn-accent-outline { width: 100%; padding: 14px; background: rgba(0,224,255,.08);
+  color: var(--accent); border: 1.5px solid var(--accent); border-radius: 10px;
+  font-size: 14.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-accent-outline:active { transform: scale(.98); }
 #main { padding: 0; overflow: hidden; background: var(--bg); }
 .compass-ribbon { height: var(--compass-h); background: var(--bg-elev);
   border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
@@ -237,6 +242,28 @@ body.night .btn-primary { background: var(--accent); color: #000; }
   background: var(--text-dim); transition: all .2s; }
 .toggle.on { background: var(--accent); border-color: var(--accent); }
 .toggle.on::after { right: calc(100% - 22px); background: #001018; }
+.wp-sheet-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.65);
+  z-index: 110; display: none; align-items: flex-end; }
+.wp-sheet-overlay.open { display: flex; }
+.wp-sheet { width: 100%; max-height: 70%; background: var(--bg-elev);
+  border-top: 1px solid var(--border); border-radius: 20px 20px 0 0;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.wp-sheet-header { display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.wp-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.wp-item { background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; display: flex; align-items: center;
+  justify-content: space-between; gap: 8px; }
+.wp-item.active-target { border-color: var(--accent); }
+.wp-item-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.wp-item-title { font-size: 13.5px; font-weight: 700; }
+.wp-item-coords { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.wp-item-actions { display: flex; gap: 6px; }
+.wp-go-btn { padding: 7px 11px; border-radius: 8px; border: none;
+  background: var(--accent); color: #001018; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.wp-del-btn { padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--danger); background: rgba(239,68,68,.15);
+  color: var(--danger); font-size: 11.5px; font-weight: 700; cursor: pointer; }
 .gps-badge { position: absolute; top: 12px; right: 12px;
   background: var(--bg-elev); border: 1px solid var(--border);
   border-radius: 20px; padding: 6px 10px; font-size: 11px;
@@ -297,7 +324,7 @@ body.night #map { filter: grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg
         <div class="title" id="activeMapTitle">🗺 Seascape — GEBCO Bathymetry</div>
         <div class="meta">✓ بلاطات أعماق عالمية • تعمل بدون مفتاح API</div>
         <div class="status-line warn" id="offlineStatus">⚪ الحالة: غير محمّلة للأوفلاين</div>
-        
+
         <button class="btn-primary" style="margin-top:12px" id="downloadBtn" onclick="downloadMapForOffline()">⬇️ تحميل للاستخدام الأوفلاين</button>
         <button class="btn-ghost" style="margin-top:8px; border-color:var(--success); color:var(--success)" onclick="downloadDemoPMTiles()">🧪 تحميل خريطة PMTiles تجريبية</button>
       </div>
@@ -320,11 +347,17 @@ body.night #map { filter: grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg
         </div>
       </div>
 
-      <div class="section-divider">إدارة الذاكرة</div>
+      <div class="section-divider">إدارة الذاكرة وملفات PMTiles</div>
       <div class="empty-uploads">
-        <div style="font-size:40px;margin-bottom:12px;opacity:.6">📦</div>
-        <div style="font-size:14px;color:var(--text-dim);margin-bottom:16px" id="cacheInfo">جاري الفحص...</div>
-        <button class="btn-ghost" onclick="clearMapCache()">🗑 مسح الكاش</button>
+        <div style="font-size:40px;margin-bottom:10px;opacity:.7">📦</div>
+        <div style="font-size:14px;color:var(--text-dim);margin-bottom:6px" id="cacheInfo">جاري الفحص...</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px" id="customPmtilesMeta">لم يتم استيراد ملف PMTiles مخصص بعد</div>
+
+        <input type="file" id="pmtilesFileInput" accept=".pmtiles,application/octet-stream" style="display:none" onchange="handleCustomPmtilesUpload(event)">
+        <div class="custom-pmtiles-box">
+          <button class="btn-accent-outline" onclick="triggerCustomPmtilesPicker()">📂 استيراد ملف .pmtiles من الجهاز</button>
+          <button class="btn-ghost" onclick="clearMapCache()">🗑 مسح الكاش</button>
+        </div>
       </div>
     </div>
     <div class="bottom-action"><button class="btn-primary" onclick="goTo('main')">دخول إلى الخريطة →</button></div>
@@ -358,6 +391,7 @@ body.night #map { filter: grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg
         <button class="fab-btn" onclick="openDrawer()">⚙</button>
         <button class="fab-btn" onclick="toggleNight()" id="nightBtn">🌙</button>
         <button class="fab-btn" onclick="toggleAnchor()" id="anchorBtn">⚓</button>
+        <button class="fab-btn" onclick="openWaypointsSheet()" title="نقاط الصيد">📌</button>
       </div>
       <div class="go-to-banner" id="goToBanner" style="display:none;">
         <div class="info">
@@ -389,10 +423,32 @@ body.night #map { filter: grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg
           <h3>طبقات الخريطة</h3>
           <button class="back-btn" onclick="closeDrawer()">✕</button>
         </div>
-        <div class="layer-item"><span>⛰ الأعماق</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
-        <div class="layer-item"><span>⚓ العلامات</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
-        <div class="layer-item"><span>💨 رادار الرياح</span><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
-        <div class="layer-item"><span>📍 نقاط الصيد</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="layer-item">
+          <span>⛰ الأعماق</span>
+          <div class="toggle on" data-layer="depth" onclick="toggleMapLayer(this, 'depth')"></div>
+        </div>
+        <div class="layer-item">
+          <span>⚓ العلامات</span>
+          <div class="toggle on" data-layer="markers" onclick="toggleMapLayer(this, 'markers')"></div>
+        </div>
+        <div class="layer-item">
+          <span>💨 رادار الرياح</span>
+          <div class="toggle" data-layer="wind" onclick="toggleMapLayer(this, 'wind')"></div>
+        </div>
+        <div class="layer-item">
+          <span>📍 نقاط الصيد</span>
+          <div class="toggle on" data-layer="waypoints" onclick="toggleMapLayer(this, 'waypoints')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wp-sheet-overlay" id="wpSheetOverlay" onclick="closeWaypointsSheet(event)">
+      <div class="wp-sheet" onclick="event.stopPropagation()">
+        <div class="wp-sheet-header">
+          <h3>نقاط الصيد المحفوظة</h3>
+          <button class="back-btn" onclick="closeWaypointsSheet()">✕</button>
+        </div>
+        <div class="wp-list" id="wpListContainer"></div>
       </div>
     </div>
   </section>
@@ -423,35 +479,52 @@ window.ZAN = {
   goToLine: null,
   goToSrc: null,
   mapCached: false,
+  customViewport: null,
+  layersState: {
+    depth: true,
+    markers: true,
+    wind: false,
+    waypoints: true
+  }
 };
 
 const CONFIG = {
   SEASCAPE_STYLE_URL: 'https://tiles.openwaters.io/seascape/style.json',
   FALLBACK_STYLE_URL: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+  DEMO_PMTILES_URL: 'https://demo-bucket.protomaps.com/v4.pmtiles',
+  DEMO_STYLE_KEY: 'zan-demo-pmtiles-style',
+  CUSTOM_PMTILES_KEY: 'zan-custom-local-pmtiles',
+  CUSTOM_STYLE_KEY: 'zan-custom-local-style',
+  CUSTOM_META_KEY: 'zan-custom-local-meta',
   DB_NAME_MAPS: 'zan-offline-maps',
+  DB_VERSION_MAPS: 1,
   DB_NAME_WP: 'ZANMarineDB',
   STORE_PMTILES: 'pmtiles',
   STORE_STYLE: 'styles',
   ANCHOR_DRIFT_NM: 0.027, // ~50 m
+  WIND_SRC_ID: 'zan-wind-radar-src',
+  WIND_LAYER_ID: 'zan-wind-radar-layer',
 };
 
 /* ═══════════════════════════════════════════════════════════
-   2. PMTILES PROTOCOL REGISTRATION
+   2. PMTILES PROTOCOL & OFFLINE STORAGE
    ═══════════════════════════════════════════════════════════ */
 window.pmtilesProtocol = new pmtiles.Protocol();
 maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile);
+const registeredPmtilesKeys = new Set();
 console.log('✅ PMTiles protocol registered');
 
-/* ═══════════════════════════════════════════════════════════
-   3. OFFLINE STORAGE (IndexedDB)
-   ═══════════════════════════════════════════════════════════ */
 function openMapsDb() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(CONFIG.DB_NAME_MAPS, 1);
+    const req = indexedDB.open(CONFIG.DB_NAME_MAPS, CONFIG.DB_VERSION_MAPS);
     req.onupgradeneeded = () => {
       const db = req.result;
-      if (!db.objectStoreNames.contains(CONFIG.STORE_PMTILES)) db.createObjectStore(CONFIG.STORE_PMTILES);
-      if (!db.objectStoreNames.contains(CONFIG.STORE_STYLE)) db.createObjectStore(CONFIG.STORE_STYLE);
+      if (!db.objectStoreNames.contains(CONFIG.STORE_PMTILES)) {
+        db.createObjectStore(CONFIG.STORE_PMTILES);
+      }
+      if (!db.objectStoreNames.contains(CONFIG.STORE_STYLE)) {
+        db.createObjectStore(CONFIG.STORE_STYLE);
+      }
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -493,29 +566,35 @@ async function clearAllMapsCache() {
     const tx = db.transaction([CONFIG.STORE_PMTILES, CONFIG.STORE_STYLE], 'readwrite');
     tx.objectStore(CONFIG.STORE_PMTILES).clear();
     tx.objectStore(CONFIG.STORE_STYLE).clear();
-    tx.oncomplete = () => res();
+    tx.oncomplete = () => {
+      registeredPmtilesKeys.clear();
+      ZAN.customViewport = null;
+      if (window.pmtilesProtocol?.tiles) {
+        try { window.pmtilesProtocol.tiles.clear(); } catch (_) {}
+      }
+      res();
+    };
     tx.onerror = () => rej(tx.error);
   });
 }
 
-/* ═══════════════════════════════════════════════════════════
-   4. PMTILES BLOB SOURCE
-   ═══════════════════════════════════════════════════════════ */
 class BlobSource {
-  constructor(blob, key) { this.blob = blob; this.key = key; }
-  getKey() { return this.key; }
+  constructor(blob, key) {
+    this.blob = blob;
+    this.key = key;
+  }
+  getKey() {
+    return this.key;
+  }
   async getBytes(offset, length) {
     const buf = await this.blob.slice(offset, offset + length).arrayBuffer();
     return { data: buf };
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   5. DOWNLOAD PMTILES
-   ═══════════════════════════════════════════════════════════ */
 async function fetchWithProgress(url, onProgress) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' — ' + url);
+  if (!res.ok) throw new Error('فشل تحميل PMTiles: ' + res.status);
   const total = +res.headers.get('content-length') || 0;
 
   if (!res.body || !total || typeof res.body.getReader !== 'function') {
@@ -537,24 +616,37 @@ async function fetchWithProgress(url, onProgress) {
   return new Blob(chunks, { type: 'application/octet-stream' });
 }
 
-async function downloadSeascapeOffline(pmtilesUrl, onProgress, cacheKey) {
-  const key = cacheKey || pmtilesUrl;
-  let blob = null;
-  try { blob = await loadBlobFromStore(CONFIG.STORE_PMTILES, key); } catch (_) {}
+function registerPmtilesBlobInProtocol(blob, key, forceReplace = false) {
+  if (!window.pmtilesProtocol || typeof window.pmtilesProtocol.add !== 'function') return null;
+  const instance = new pmtiles.PMTiles(new BlobSource(blob, key));
+  if (!registeredPmtilesKeys.has(key) || forceReplace) {
+    window.pmtilesProtocol.add(instance);
+    registeredPmtilesKeys.add(key);
+  }
+  return instance;
+}
 
+window.downloadSeascapeOffline = async function(pmtilesUrl, onProgress, cacheKey = null) {
+  const key = cacheKey || pmtilesUrl;
+
+  let blob = await loadBlobFromStore(CONFIG.STORE_PMTILES, key);
   if (blob) {
-    console.log('📦 PMTiles from cache:', key, (blob.size / 1e6).toFixed(1) + ' MB');
+    console.log('📦 PMTiles من الكاش:', key, (blob.size / 1e6).toFixed(1) + ' MB');
   } else {
-    console.log('⬇️ Downloading PMTiles:', pmtilesUrl);
+    console.log('⬇️ تنزيل PMTiles:', pmtilesUrl);
     blob = await fetchWithProgress(pmtilesUrl, onProgress);
     await saveBlobToStore(CONFIG.STORE_PMTILES, key, blob);
-    console.log('💾 PMTiles cached:', (blob.size / 1e6).toFixed(1) + ' MB');
+    console.log('💾 PMTiles محفوظ في الكاش:', (blob.size / 1e6).toFixed(1) + ' MB');
   }
 
-  const instance = new pmtiles.PMTiles(new BlobSource(blob, key));
-  pmtilesProtocol.add(instance);
-  return key;
-}
+  registerPmtilesBlobInProtocol(blob, key);
+  return { key, size: blob.size };
+};
+
+window.clearOfflinePmtiles = async function(key) {
+  await deleteFromStore(CONFIG.STORE_PMTILES, key);
+  registeredPmtilesKeys.delete(key);
+};
 
 async function getCachedStyle(url) {
   const blob = await loadBlobFromStore(CONFIG.STORE_STYLE, url);
@@ -567,13 +659,211 @@ async function saveCachedStyle(url, styleObj) {
   await saveBlobToStore(CONFIG.STORE_STYLE, url, blob);
 }
 
-async function isPmtilesCached(url) {
-  try { return !!(await loadBlobFromStore(CONFIG.STORE_PMTILES, url)); }
-  catch (_) { return false; }
+async function inspectPmtilesArchive(pmtilesInstance) {
+  const header = await pmtilesInstance.getHeader();
+  let metadata = {};
+  try {
+    metadata = (await pmtilesInstance.getMetadata()) || {};
+  } catch (_) {}
+
+  const layers = Array.isArray(metadata.vector_layers)
+    ? metadata.vector_layers.map(l => l.id).filter(Boolean)
+    : [];
+
+  const hasValidBounds =
+    Number.isFinite(header.minLon) && Number.isFinite(header.minLat) &&
+    Number.isFinite(header.maxLon) && Number.isFinite(header.maxLat) &&
+    !(header.minLon === 0 && header.maxLon === 0 && header.minLat === 0 && header.maxLat === 0);
+
+  const bounds = hasValidBounds
+    ? [[header.minLon, header.minLat], [header.maxLon, header.maxLat]]
+    : null;
+
+  const center = hasValidBounds
+    ? [+(header.minLon + header.maxLon) / 2, +(header.minLat + header.maxLat) / 2]
+    : null;
+
+  const zoom = Number.isFinite(header.minZoom) ? Math.max(2, header.minZoom + 1) : 10;
+
+  return {
+    tileType: header.tileType,
+    minZoom: header.minZoom,
+    maxZoom: header.maxZoom,
+    bounds,
+    center,
+    zoom,
+    layers,
+    name: metadata.name || null
+  };
+}
+
+function buildCustomPmtilesStyle(pmtilesKey, info = {}) {
+  const isRaster = info.tileType === 1 || info.tileType === 2 || info.tileType === 3;
+  const sourceDef = isRaster
+    ? { type: 'raster', url: 'pmtiles://' + pmtilesKey, tileSize: 256, attribution: 'Custom PMTiles' }
+    : { type: 'vector', url: 'pmtiles://' + pmtilesKey, attribution: 'Custom PMTiles' };
+
+  const layers = [
+    { id: 'bg', type: 'background', paint: { 'background-color': '#08121c' } }
+  ];
+
+  if (isRaster) {
+    layers.push({ id: 'custom-raster', type: 'raster', source: 'custom_pmtiles' });
+    return { version: 8, sources: { custom_pmtiles: sourceDef }, layers };
+  }
+
+  const available = Array.isArray(info.layers) && info.layers.length > 0
+    ? info.layers
+    : ['water', 'earth', 'land'];
+
+  available.forEach((layerId, idx) => {
+    const lower = layerId.toLowerCase();
+    if (lower.includes('water') || lower.includes('sea') || lower.includes('ocean') || lower.includes('bathymetry')) {
+      layers.push({
+        id: `poly-water-${idx}`,
+        type: 'fill',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'fill-color': '#0b2a3f', 'fill-opacity': 0.85 }
+      });
+      layers.push({
+        id: `line-water-${idx}`,
+        type: 'line',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'LineString'],
+        paint: { 'line-color': '#00e0ff', 'line-width': 1.2, 'line-opacity': 0.7 }
+      });
+    } else if (lower.includes('land') || lower.includes('earth') || lower.includes('island') || lower.includes('coast')) {
+      layers.push({
+        id: `poly-land-${idx}`,
+        type: 'fill',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'fill-color': '#141e2e', 'fill-opacity': 0.9 }
+      });
+      layers.push({
+        id: `line-coast-${idx}`,
+        type: 'line',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'LineString'],
+        paint: { 'line-color': '#38bdf8', 'line-width': 1.5 }
+      });
+    } else {
+      layers.push({
+        id: `poly-${idx}`,
+        type: 'fill',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'Polygon'],
+        paint: { 'fill-color': '#172536', 'fill-opacity': 0.55 }
+      });
+      layers.push({
+        id: `line-${idx}`,
+        type: 'line',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'LineString'],
+        paint: { 'line-color': '#00e0ff', 'line-width': 1.1, 'line-opacity': 0.75 }
+      });
+      layers.push({
+        id: `pt-${idx}`,
+        type: 'circle',
+        source: 'custom_pmtiles',
+        'source-layer': layerId,
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: { 'circle-radius': 3.5, 'circle-color': '#fbbf24', 'circle-stroke-width': 1, 'circle-stroke-color': '#0a0f18' }
+      });
+    }
+  });
+
+  return { version: 8, sources: { custom_pmtiles: sourceDef }, layers };
+}
+
+window.triggerCustomPmtilesPicker = function() {
+  const input = document.getElementById('pmtilesFileInput');
+  if (input) input.click();
+};
+
+window.handleCustomPmtilesUpload = async function(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+
+  const statusEl = document.getElementById('offlineStatus');
+  const metaEl = document.getElementById('customPmtilesMeta');
+
+  try {
+    if (!file.name.toLowerCase().endsWith('.pmtiles')) {
+      throw new Error('يرجى اختيار ملف بامتداد .pmtiles');
+    }
+
+    statusEl.className = 'status-line loading';
+    statusEl.textContent = `⬇️ قراءة وحفظ ${file.name}...`;
+
+    const blob = file.slice(0, file.size, 'application/octet-stream');
+    const instance = registerPmtilesBlobInProtocol(blob, CONFIG.CUSTOM_PMTILES_KEY, true);
+    const info = await inspectPmtilesArchive(instance);
+
+    await saveBlobToStore(CONFIG.STORE_PMTILES, CONFIG.CUSTOM_PMTILES_KEY, blob);
+
+    const styleObj = buildCustomPmtilesStyle(CONFIG.CUSTOM_PMTILES_KEY, info);
+    const metaPayload = {
+      fileName: file.name,
+      size: file.size,
+      bounds: info.bounds,
+      center: info.center,
+      zoom: info.zoom,
+      layers: info.layers,
+      savedAt: Date.now()
+    };
+
+    await saveCachedStyle(CONFIG.CUSTOM_STYLE_KEY, styleObj);
+    await saveCachedStyle(CONFIG.CUSTOM_META_KEY, metaPayload);
+
+    ZAN.customViewport = metaPayload;
+    ZAN.mapCached = true;
+
+    document.getElementById('activeMapTitle').textContent = `🗺 ${info.name || file.name}`;
+    const layersText = info.layers.length ? ` • طبقات: ${info.layers.join(', ')}` : '';
+    statusEl.className = 'status-line ok';
+    statusEl.textContent = `✅ جاهز أوفلاين: ${file.name} (${(file.size / 1e6).toFixed(1)} MB)`;
+    if (metaEl) {
+      metaEl.textContent = `الملف النشط: ${file.name} — ${(file.size / 1e6).toFixed(1)} MB${layersText}`;
+    }
+
+    if (ZAN.map) {
+      ZAN.map.setStyle(styleObj);
+      applyCustomViewport(ZAN.map, metaPayload, true);
+    }
+    refreshMapSelectStatus();
+  } catch (e) {
+    console.error('Custom PMTiles upload failed:', e);
+    statusEl.className = 'status-line warn';
+    statusEl.textContent = '❌ ' + e.message;
+  } finally {
+    event.target.value = '';
+  }
+};
+
+function applyCustomViewport(mapInstance, meta, forceFit = false) {
+  if (!mapInstance || !meta) return;
+  if (meta.bounds && (forceFit || !ZAN.lastPos)) {
+    try {
+      mapInstance.fitBounds(meta.bounds, { padding: 24, duration: 600 });
+      return;
+    } catch (_) {}
+  }
+  if (Array.isArray(meta.center) && (forceFit || !ZAN.lastPos)) {
+    mapInstance.setCenter(meta.center);
+    if (typeof meta.zoom === 'number') mapInstance.setZoom(meta.zoom);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   6. SCREEN NAVIGATION
+   3. SCREEN NAVIGATION
    ═══════════════════════════════════════════════════════════ */
 window.goTo = function(id) {
   const cur = document.querySelector('.screen.active');
@@ -589,7 +879,7 @@ window.goTo = function(id) {
 };
 
 /* ═══════════════════════════════════════════════════════════
-   7. SPLASH
+   4. SPLASH
    ═══════════════════════════════════════════════════════════ */
 const checks = document.querySelectorAll('#checklist .check-item');
 const loaderFill = document.getElementById('loaderFill');
@@ -625,12 +915,31 @@ function runSplash() {
 
 async function checkMapCacheStatus() {
   try {
+    const customBlob = await loadBlobFromStore(CONFIG.STORE_PMTILES, CONFIG.CUSTOM_PMTILES_KEY);
+    if (customBlob) {
+      registerPmtilesBlobInProtocol(customBlob, CONFIG.CUSTOM_PMTILES_KEY);
+      ZAN.customViewport = await getCachedStyle(CONFIG.CUSTOM_META_KEY);
+      ZAN.mapCached = true;
+      return;
+    }
+
+    const demoBlob = await loadBlobFromStore(CONFIG.STORE_PMTILES, CONFIG.DEMO_PMTILES_URL);
+    if (demoBlob) {
+      registerPmtilesBlobInProtocol(demoBlob, CONFIG.DEMO_PMTILES_URL);
+      ZAN.mapCached = true;
+      return;
+    }
+
     const style = await getCachedStyle(CONFIG.SEASCAPE_STYLE_URL);
     if (!style) { ZAN.mapCached = false; return; }
     for (const src of Object.values(style.sources || {})) {
       if (src.url?.startsWith('pmtiles://')) {
-        const remote = src.url.slice('pmtiles://'.length);
-        if (await isPmtilesCached(src.url)) { ZAN.mapCached = true; return; }
+        const blob = await loadBlobFromStore(CONFIG.STORE_PMTILES, src.url);
+        if (blob) {
+          registerPmtilesBlobInProtocol(blob, src.url);
+          ZAN.mapCached = true;
+          return;
+        }
       }
     }
   } catch (e) { console.warn('Cache check failed:', e); }
@@ -638,7 +947,7 @@ async function checkMapCacheStatus() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   8. INDEXEDDB — WAYPOINTS
+   5. INDEXEDDB — WAYPOINTS
    ═══════════════════════════════════════════════════════════ */
 function initIndexedDB() {
   return new Promise((resolve, reject) => {
@@ -665,6 +974,17 @@ function addWaypointToDB(wp) {
   });
 }
 
+function deleteWaypointFromDB(id) {
+  return new Promise((resolve, reject) => {
+    if (!ZAN.db || id == null) return resolve();
+    const tx = ZAN.db.transaction('waypoints', 'readwrite');
+    const store = tx.objectStore('waypoints');
+    const req = store.delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
 function loadWaypointsFromDB() {
   return new Promise((resolve) => {
     if (!ZAN.db) return resolve();
@@ -676,7 +996,7 @@ function loadWaypointsFromDB() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   9. GPS
+   6. GPS
    ═══════════════════════════════════════════════════════════ */
 function testGPS() {
   return new Promise((resolve) => {
@@ -702,6 +1022,7 @@ function startGpsWatch() {
       updateTelemetryFromGps(c);
 
       if (ZAN.map && ZAN.shipMarker) ZAN.shipMarker.setLngLat([c.longitude, c.latitude]);
+      if (ZAN.layersState.wind) renderWindRadarLayer();
       if (c.heading != null) { ZAN.compassHeading = c.heading; updateCompass(c.heading); }
       if (ZAN.goToTarget) updateGoToData();
 
@@ -733,7 +1054,7 @@ function updateTelemetryFromGps(c) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   10. COMPASS RIBBON
+   7. COMPASS RIBBON
    ═══════════════════════════════════════════════════════════ */
 function buildCompass(heading) {
   const track = document.getElementById('compassTrack');
@@ -751,7 +1072,7 @@ function buildCompass(heading) {
 function updateCompass(h) { ZAN.compassHeading = h; buildCompass(h); }
 
 /* ═══════════════════════════════════════════════════════════
-   11. WEATHER (Open-Meteo)
+   8. WEATHER (Open-Meteo)
    ═══════════════════════════════════════════════════════════ */
 async function fetchWeather(lat, lng) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn`;
@@ -780,6 +1101,7 @@ async function refreshWeather() {
     const w = await fetchWeather(lat, lng);
     ZAN.lastWeather = w;
     applyWeatherToHUD(w);
+    if (ZAN.layersState.wind) renderWindRadarLayer();
   } catch (e) { console.warn('Weather refresh failed', e); }
 }
 
@@ -798,39 +1120,62 @@ function degToCompass(d) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   12. MAP INIT (With Fallback)
+   9. MAP INIT (With Fallback & Cached PMTiles)
    ═══════════════════════════════════════════════════════════ */
+async function resolveInitialStyle() {
+  const customBlob = await loadBlobFromStore(CONFIG.STORE_PMTILES, CONFIG.CUSTOM_PMTILES_KEY);
+  const customStyle = await getCachedStyle(CONFIG.CUSTOM_STYLE_KEY);
+  if (customBlob && customStyle) {
+    registerPmtilesBlobInProtocol(customBlob, CONFIG.CUSTOM_PMTILES_KEY);
+    ZAN.customViewport = await getCachedStyle(CONFIG.CUSTOM_META_KEY);
+    return customStyle;
+  }
+
+  const demoBlob = await loadBlobFromStore(CONFIG.STORE_PMTILES, CONFIG.DEMO_PMTILES_URL);
+  const demoStyle = await getCachedStyle(CONFIG.DEMO_STYLE_KEY);
+  if (demoBlob && demoStyle) {
+    registerPmtilesBlobInProtocol(demoBlob, CONFIG.DEMO_PMTILES_URL);
+    return demoStyle;
+  }
+
+  try {
+    const cached = await getCachedStyle(CONFIG.SEASCAPE_STYLE_URL);
+    if (cached) {
+      for (const src of Object.values(cached.sources || {})) {
+        if (src.url?.startsWith('pmtiles://')) {
+          const blob = await loadBlobFromStore(CONFIG.STORE_PMTILES, src.url);
+          if (blob) registerPmtilesBlobInProtocol(blob, src.url);
+        }
+      }
+      console.log('✅ Using cached style');
+      return cached;
+    }
+
+    const res = await fetch(CONFIG.SEASCAPE_STYLE_URL);
+    if (res.ok) return CONFIG.SEASCAPE_STYLE_URL;
+  } catch (_) {
+    console.warn('Seascape unavailable, using fallback style.');
+  }
+
+  return CONFIG.FALLBACK_STYLE_URL;
+}
+
 async function initMap() {
   if (ZAN.map) return;
 
   const lat = ZAN.lastPos?.latitude || 21.4858;
   const lng = ZAN.lastPos?.longitude || 39.1925;
+  const style = await resolveInitialStyle();
 
-  let style = CONFIG.FALLBACK_STYLE_URL;
-
-  try {
-    const cached = await getCachedStyle(CONFIG.SEASCAPE_STYLE_URL);
-    if (cached) {
-      style = cached;
-      console.log('✅ Using cached style');
-      for (const src of Object.values(cached.sources || {})) {
-        if (src.url?.startsWith('pmtiles://')) {
-          try { await downloadSeascapeOffline(src.url.slice('pmtiles://'.length), null, src.url); } catch (e) {}
-        }
-      }
-    } else {
-      const res = await fetch(CONFIG.SEASCAPE_STYLE_URL);
-      if (res.ok) style = CONFIG.SEASCAPE_STYLE_URL;
-    }
-  } catch (_) {
-    console.warn('Seascape unavailable, using fallback style.');
-  }
+  const initialCenter = (!ZAN.lastPos && Array.isArray(ZAN.customViewport?.center))
+    ? ZAN.customViewport.center
+    : [lng, lat];
 
   ZAN.map = new maplibregl.Map({
     container: 'map',
     style: style,
-    center: [lng, lat],
-    zoom: 11,
+    center: initialCenter,
+    zoom: (!ZAN.lastPos && typeof ZAN.customViewport?.zoom === 'number') ? ZAN.customViewport.zoom : 11,
     attributionControl: { compact: true }
   });
 
@@ -838,17 +1183,20 @@ async function initMap() {
     console.log('✅ Map loaded');
     addShipMarker(lng, lat);
     renderWaypointMarkers();
+    applyAllLayerStates();
+    if (ZAN.customViewport) applyCustomViewport(ZAN.map, ZAN.customViewport, false);
     ZAN.map.on('click', (e) => {
       if (e.originalEvent.detail === 2) addWaypointAt(e.lngLat.lat, e.lngLat.lng);
     });
   });
 
-  // إعادة رسم العلامات إذا تم تغيير الستايل
   ZAN.map.on('style.load', () => {
     renderWaypointMarkers();
-    if (ZAN.lastPos) {
-        if (!ZAN.shipMarker) addShipMarker(ZAN.lastPos.longitude, ZAN.lastPos.latitude);
+    if (ZAN.lastPos && !ZAN.shipMarker) {
+      addShipMarker(ZAN.lastPos.longitude, ZAN.lastPos.latitude);
     }
+    if (ZAN.goToTarget) drawGoToRoute(ZAN.goToTarget);
+    applyAllLayerStates();
   });
 
   ZAN.map.on('error', (e) => console.warn('Map error:', e.error?.message || e));
@@ -867,7 +1215,7 @@ function addShipMarker(lng, lat) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   13. WAYPOINTS
+   10. WAYPOINTS MANAGEMENT
    ═══════════════════════════════════════════════════════════ */
 async function addWaypointAt(lat, lng) {
   const wp = {
@@ -881,6 +1229,10 @@ async function addWaypointAt(lat, lng) {
     wp.id = id;
     ZAN.waypoints.push(wp);
     renderWaypointMarker(wp);
+    applyWaypointsVisibility();
+    if (document.getElementById('wpSheetOverlay')?.classList.contains('open')) {
+      renderWaypointsList();
+    }
     if (navigator.vibrate) navigator.vibrate(40);
   } catch (e) { console.error('Waypoint save failed', e); }
 }
@@ -893,9 +1245,16 @@ function renderWaypointMarker(wp) {
     <div class="wp-label">${wp.name}</div>
     <svg viewBox="0 0 24 32"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20c0-6.6-5.4-12-12-12zm0 17c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5z" fill="var(--accent)"/></svg>
   `;
+  el.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    startGoToWaypoint(wp);
+  });
   const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
     .setLngLat([wp.lng, wp.lat])
     .addTo(ZAN.map);
+  if (!ZAN.layersState.waypoints) {
+    marker.getElement().style.display = 'none';
+  }
   ZAN.markers.push({ wp, marker });
 }
 
@@ -911,23 +1270,70 @@ window.saveWaypoint = function() {
   addWaypointAt(ZAN.lastPos.latitude, ZAN.lastPos.longitude);
 };
 
-/* ═══════════════════════════════════════════════════════════
-   14. GO-TO
-   ═══════════════════════════════════════════════════════════ */
-window.startGoToNearest = function() {
-  if (!ZAN.lastPos) { alert('انتظر إشارة GPS'); return; }
-  if (ZAN.waypoints.length === 0) { alert('لا توجد نقاط صيد. أضف Waypoint أولاً.'); return; }
+window.openWaypointsSheet = function() {
+  renderWaypointsList();
+  document.getElementById('wpSheetOverlay')?.classList.add('open');
+};
 
-  let nearest = null, minDist = Infinity;
+window.closeWaypointsSheet = function(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('wpSheetOverlay')?.classList.remove('open');
+};
+
+window.deleteWaypointById = async function(wpId) {
+  if (!confirm('حذف نقطة الصيد هذه؟')) return;
+  try {
+    await deleteWaypointFromDB(wpId);
+    const removedWasTarget = ZAN.goToTarget && ZAN.goToTarget.id === wpId;
+    ZAN.waypoints = ZAN.waypoints.filter(w => w.id !== wpId);
+    renderWaypointMarkers();
+    if (removedWasTarget) stopGoTo();
+    renderWaypointsList();
+  } catch (e) {
+    alert('تعذر حذف النقطة: ' + e.message);
+  }
+};
+
+function renderWaypointsList() {
+  const container = document.getElementById('wpListContainer');
+  if (!container) return;
+
+  if (!ZAN.waypoints.length) {
+    container.innerHTML = '<div style="text-align:center;color:var(--text-dim);padding:20px;font-size:13px;">لا توجد نقاط صيد محفوظة بعد</div>';
+    return;
+  }
+
+  container.innerHTML = '';
   ZAN.waypoints.forEach(wp => {
-    const d = haversine(ZAN.lastPos.latitude, ZAN.lastPos.longitude, wp.lat, wp.lng);
-    if (d < minDist) { minDist = d; nearest = wp; }
-  });
+    const isCurrentTarget = ZAN.goToTarget && ZAN.goToTarget.id === wp.id;
+    const distText = ZAN.lastPos
+      ? ` • ${haversine(ZAN.lastPos.latitude, ZAN.lastPos.longitude, wp.lat, wp.lng).toFixed(2)} NM`
+      : '';
 
-  ZAN.goToTarget = nearest;
-  document.getElementById('goToBanner').style.display = 'flex';
-  document.getElementById('goToTarget').textContent = `→ ${nearest.name}`;
-  updateGoToData();
+    const item = document.createElement('div');
+    item.className = 'wp-item' + (isCurrentTarget ? ' active-target' : '');
+    item.innerHTML = `
+      <div class="wp-item-meta">
+        <div class="wp-item-title">${wp.name}${distText}</div>
+        <div class="wp-item-coords">${wp.lat.toFixed(5)}, ${wp.lng.toFixed(5)}</div>
+      </div>
+      <div class="wp-item-actions">
+        <button class="wp-go-btn" onclick="startGoToWaypointId(${wp.id})">GO TO</button>
+        <button class="wp-del-btn" onclick="deleteWaypointById(${wp.id})">حذف</button>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   11. GO-TO
+   ═══════════════════════════════════════════════════════════ */
+function drawGoToRoute(targetWp) {
+  if (!ZAN.map || !ZAN.map.isStyleLoaded() || !targetWp) return;
+  const origin = ZAN.lastPos
+    ? [ZAN.lastPos.longitude, ZAN.lastPos.latitude]
+    : ZAN.map.getCenter().toArray();
 
   if (ZAN.goToLine && ZAN.map.getLayer(ZAN.goToLine)) ZAN.map.removeLayer(ZAN.goToLine);
   if (ZAN.goToSrc && ZAN.map.getSource(ZAN.goToSrc)) ZAN.map.removeSource(ZAN.goToSrc);
@@ -940,10 +1346,7 @@ window.startGoToNearest = function() {
       type: 'Feature',
       geometry: {
         type: 'LineString',
-        coordinates: [
-          [ZAN.lastPos.longitude, ZAN.lastPos.latitude],
-          [nearest.lng, nearest.lat]
-        ]
+        coordinates: [origin, [targetWp.lng, targetWp.lat]]
       }
     }
   });
@@ -951,6 +1354,35 @@ window.startGoToNearest = function() {
     id: ZAN.goToLine, type: 'line', source: ZAN.goToSrc,
     paint: { 'line-color': '#00e0ff', 'line-width': 2, 'line-dasharray': [2, 2] }
   });
+  applyWaypointsVisibility();
+}
+
+function startGoToWaypoint(wp) {
+  if (!wp) return;
+  ZAN.goToTarget = wp;
+  document.getElementById('goToBanner').style.display = 'flex';
+  document.getElementById('goToTarget').textContent = `→ ${wp.name}`;
+  updateGoToData();
+  drawGoToRoute(wp);
+  closeWaypointsSheet();
+}
+
+window.startGoToWaypointId = function(wpId) {
+  const found = ZAN.waypoints.find(w => w.id === wpId);
+  if (found) startGoToWaypoint(found);
+};
+
+window.startGoToNearest = function() {
+  if (!ZAN.lastPos) { alert('انتظر إشارة GPS'); return; }
+  if (ZAN.waypoints.length === 0) { alert('لا توجد نقاط صيد. أضف Waypoint أولاً.'); return; }
+
+  let nearest = null, minDist = Infinity;
+  ZAN.waypoints.forEach(wp => {
+    const d = haversine(ZAN.lastPos.latitude, ZAN.lastPos.longitude, wp.lat, wp.lng);
+    if (d < minDist) { minDist = d; nearest = wp; }
+  });
+
+  startGoToWaypoint(nearest);
 };
 
 function updateGoToData() {
@@ -964,13 +1396,14 @@ function updateGoToData() {
   document.getElementById('goToDist').textContent = d.toFixed(2);
   document.getElementById('goToBrg').textContent = Math.round(brg) + '°';
   document.getElementById('goToEta').textContent = etaMin != null ? formatEta(etaMin) : '--:--';
+  drawGoToRoute(ZAN.goToTarget);
 }
 
 window.stopGoTo = function() {
   ZAN.goToTarget = null;
   document.getElementById('goToBanner').style.display = 'none';
-  if (ZAN.goToLine && ZAN.map.getLayer(ZAN.goToLine)) ZAN.map.removeLayer(ZAN.goToLine);
-  if (ZAN.goToSrc && ZAN.map.getSource(ZAN.goToSrc)) ZAN.map.removeSource(ZAN.goToSrc);
+  if (ZAN.goToLine && ZAN.map?.getLayer(ZAN.goToLine)) ZAN.map.removeLayer(ZAN.goToLine);
+  if (ZAN.goToSrc && ZAN.map?.getSource(ZAN.goToSrc)) ZAN.map.removeSource(ZAN.goToSrc);
 };
 
 function formatEta(min) {
@@ -979,7 +1412,7 @@ function formatEta(min) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   15. MATH
+   12. MATH
    ═══════════════════════════════════════════════════════════ */
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 3440.065; // NM
@@ -998,7 +1431,7 @@ function bearing(lat1, lon1, lat2, lon2) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   16. ANCHOR WATCH / NIGHT / DRAWER
+   13. ANCHOR WATCH / NIGHT / DRAWER & LAYERS
    ═══════════════════════════════════════════════════════════ */
 window.toggleAnchor = function() {
   ZAN.anchorOn = !ZAN.anchorOn;
@@ -1029,18 +1462,120 @@ window.closeDrawer = (e) => {
   document.getElementById('drawerOverlay').classList.remove('open');
 };
 
+window.toggleMapLayer = function(toggleEl, layerKey) {
+  const isOn = toggleEl.classList.toggle('on');
+  ZAN.layersState[layerKey] = isOn;
+  applySingleLayerState(layerKey, isOn);
+};
+
+function setStyleLayersVisibility(predicate, visible) {
+  if (!ZAN.map || !ZAN.map.isStyleLoaded()) return;
+  const styleLayers = ZAN.map.getStyle()?.layers || [];
+  const vis = visible ? 'visible' : 'none';
+  styleLayers.forEach(layer => {
+    if (layer.id === CONFIG.WIND_LAYER_ID || layer.id === ZAN.goToLine) return;
+    if (predicate(layer)) {
+      try { ZAN.map.setLayoutProperty(layer.id, 'visibility', vis); } catch (_) {}
+    }
+  });
+}
+
+function applyWaypointsVisibility() {
+  const showWp = Boolean(ZAN.layersState.waypoints);
+  ZAN.markers.forEach(m => {
+    try { m.marker.getElement().style.display = showWp ? '' : 'none'; } catch (_) {}
+  });
+  if (ZAN.map && ZAN.goToLine && ZAN.map.getLayer(ZAN.goToLine)) {
+    try { ZAN.map.setLayoutProperty(ZAN.goToLine, 'visibility', showWp ? 'visible' : 'none'); } catch (_) {}
+  }
+}
+
+function renderWindRadarLayer() {
+  if (!ZAN.map || !ZAN.map.isStyleLoaded()) return;
+  const center = ZAN.lastPos
+    ? [ZAN.lastPos.longitude, ZAN.lastPos.latitude]
+    : ZAN.map.getCenter().toArray();
+  const dirDeg = ZAN.lastWeather?.wind_direction_10m ?? 0;
+  const speedKts = ZAN.lastWeather?.wind_speed_10m ?? 0;
+
+  const rad = ((dirDeg + 180) % 360) * Math.PI / 180;
+  const spanDeg = Math.min(0.45, Math.max(0.08, speedKts * 0.015));
+  const endLon = center[0] + Math.sin(rad) * spanDeg;
+  const endLat = center[1] + Math.cos(rad) * spanDeg;
+
+  const geojson = {
+    type: 'Feature',
+    properties: { windSpeed: speedKts, windDir: dirDeg },
+    geometry: { type: 'LineString', coordinates: [center, [endLon, endLat]] }
+  };
+
+  if (ZAN.map.getSource(CONFIG.WIND_SRC_ID)) {
+    ZAN.map.getSource(CONFIG.WIND_SRC_ID).setData(geojson);
+  } else {
+    ZAN.map.addSource(CONFIG.WIND_SRC_ID, { type: 'geojson', data: geojson });
+  }
+
+  if (!ZAN.map.getLayer(CONFIG.WIND_LAYER_ID)) {
+    ZAN.map.addLayer({
+      id: CONFIG.WIND_LAYER_ID,
+      type: 'line',
+      source: CONFIG.WIND_SRC_ID,
+      paint: {
+        'line-color': '#38bdf8',
+        'line-width': 3.5,
+        'line-opacity': 0.9
+      }
+    });
+  }
+
+  try {
+    ZAN.map.setLayoutProperty(
+      CONFIG.WIND_LAYER_ID,
+      'visibility',
+      ZAN.layersState.wind ? 'visible' : 'none'
+    );
+  } catch (_) {}
+}
+
+function applySingleLayerState(layerKey, isOn) {
+  if (layerKey === 'depth') {
+    setStyleLayersVisibility(l => {
+      const id = (l.id || '').toLowerCase();
+      const srcLayer = (l['source-layer'] || '').toLowerCase();
+      return id.includes('water') || id.includes('bathymetry') || srcLayer.includes('water') || srcLayer.includes('bathymetry');
+    }, isOn);
+  } else if (layerKey === 'markers') {
+    setStyleLayersVisibility(l => l.type === 'symbol' || l.type === 'circle' || (l.id || '').toLowerCase().includes('line'), isOn);
+  } else if (layerKey === 'wind') {
+    if (isOn) renderWindRadarLayer();
+    else if (ZAN.map?.getLayer(CONFIG.WIND_LAYER_ID)) {
+      try { ZAN.map.setLayoutProperty(CONFIG.WIND_LAYER_ID, 'visibility', 'none'); } catch (_) {}
+    }
+  } else if (layerKey === 'waypoints') {
+    applyWaypointsVisibility();
+  }
+}
+
+function applyAllLayerStates() {
+  applySingleLayerState('depth', ZAN.layersState.depth);
+  applySingleLayerState('markers', ZAN.layersState.markers);
+  applySingleLayerState('wind', ZAN.layersState.wind);
+  applyWaypointsVisibility();
+}
+
 /* ═══════════════════════════════════════════════════════════
-   17. MAP STYLE SWITCH + DOWNLOAD
+   14. MAP STYLE SWITCH + DOWNLOAD
    ═══════════════════════════════════════════════════════════ */
 window.selectMap = async function(el, styleKey) {
   document.querySelectorAll('.map-card').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
+  ZAN.currentMapStyle = styleKey;
   const name = el.querySelector('.name').textContent.trim();
   document.getElementById('activeMapTitle').textContent = '🗺 ' + name.split(' BATHY')[0].split(' TILES')[0];
 
   if (ZAN.map) {
-    const cached = await getCachedStyle(CONFIG.SEASCAPE_STYLE_URL);
-    ZAN.map.setStyle(cached || CONFIG.SEASCAPE_STYLE_URL);
+    const style = await resolveInitialStyle();
+    ZAN.map.setStyle(style);
   }
 };
 
@@ -1060,7 +1595,7 @@ window.downloadMapForOffline = async function() {
       .filter(s => s.url && s.url.startsWith('pmtiles://'));
 
     if (pmtilesSources.length === 0) {
-      throw new Error('خريطة Seascape لا تستخدم تقنية PMTiles. يرجى تجربة الزر الأخضر (تجريبي).');
+      throw new Error('خريطة Seascape لا تستخدم تقنية PMTiles. يرجى تجربة الزر الأخضر (تجريبي) أو استيراد ملف .pmtiles.');
     }
 
     for (let i = 0; i < pmtilesSources.length; i++) {
@@ -1091,21 +1626,19 @@ window.downloadMapForOffline = async function() {
 
 window.downloadDemoPMTiles = async function() {
   const statusEl = document.getElementById('offlineStatus');
-  const DEMO_URL = 'https://demo-bucket.protomaps.com/v4.pmtiles';
-  
   statusEl.className = 'status-line loading';
   statusEl.textContent = '⬇️ جلب خريطة PMTiles تجريبية...';
 
   try {
-    await downloadSeascapeOffline(DEMO_URL, (recv, total) => {
+    await downloadSeascapeOffline(CONFIG.DEMO_PMTILES_URL, (recv, total) => {
       const pct = ((recv / total) * 100).toFixed(1);
       statusEl.textContent = `⬇️ تحميل PMTiles: ${pct}%`;
-    }, DEMO_URL);
+    }, CONFIG.DEMO_PMTILES_URL);
 
     const demoStyle = {
       version: 8,
       sources: {
-        protomaps: { type: 'vector', url: 'pmtiles://' + DEMO_URL, attribution: 'Protomaps' }
+        protomaps: { type: 'vector', url: 'pmtiles://' + CONFIG.DEMO_PMTILES_URL, attribution: 'Protomaps' }
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#0a0f18' } },
@@ -1114,12 +1647,13 @@ window.downloadDemoPMTiles = async function() {
       ]
     };
 
-    await saveCachedStyle(CONFIG.SEASCAPE_STYLE_URL, demoStyle);
+    await saveCachedStyle(CONFIG.DEMO_STYLE_KEY, demoStyle);
+    ZAN.mapCached = true;
     statusEl.className = 'status-line ok';
     statusEl.textContent = '✅ خريطة PMTiles التجريبية جاهزة!';
-    
-    if (ZAN.map) ZAN.map.setStyle(demoStyle);
+    refreshMapSelectStatus();
 
+    if (ZAN.map) ZAN.map.setStyle(demoStyle);
   } catch (e) {
     statusEl.className = 'status-line warn';
     statusEl.textContent = '❌ فشل تحميل PMTiles: ' + e.message;
@@ -1131,7 +1665,6 @@ window.clearMapCache = async function() {
   try {
     await clearAllMapsCache();
     ZAN.mapCached = false;
-    if (pmtilesProtocol?.tiles) pmtilesProtocol.tiles.clear();
     refreshMapSelectStatus();
     alert('✅ تم المسح');
   } catch (e) { alert('فشل المسح: ' + e.message); }
@@ -1140,14 +1673,37 @@ window.clearMapCache = async function() {
 async function refreshMapSelectStatus() {
   const statusEl = document.getElementById('offlineStatus');
   const cacheInfo = document.getElementById('cacheInfo');
+  const customMetaEl = document.getElementById('customPmtilesMeta');
   const btn = document.getElementById('downloadBtn');
   if (!statusEl) return;
 
   try {
-    const style = await getCachedStyle(CONFIG.SEASCAPE_STYLE_URL);
     let hasPmtiles = false;
     let sizeMb = 0;
 
+    const customBlob = await loadBlobFromStore(CONFIG.STORE_PMTILES, CONFIG.CUSTOM_PMTILES_KEY);
+    const customMeta = await getCachedStyle(CONFIG.CUSTOM_META_KEY);
+    if (customBlob) {
+      hasPmtiles = true;
+      sizeMb += customBlob.size;
+      if (customMetaEl) {
+        const labelName = customMeta?.fileName || 'ملف مخصص';
+        const layersNote = Array.isArray(customMeta?.layers) && customMeta.layers.length
+          ? ` (${customMeta.layers.join(', ')})`
+          : '';
+        customMetaEl.textContent = `الملف النشط: ${labelName} — ${(customBlob.size / 1e6).toFixed(1)} MB${layersNote}`;
+      }
+    } else if (customMetaEl) {
+      customMetaEl.textContent = 'لم يتم استيراد ملف PMTiles مخصص بعد';
+    }
+
+    const demoBlob = await loadBlobFromStore(CONFIG.STORE_PMTILES, CONFIG.DEMO_PMTILES_URL);
+    if (demoBlob) {
+      hasPmtiles = true;
+      sizeMb += demoBlob.size;
+    }
+
+    const style = await getCachedStyle(CONFIG.SEASCAPE_STYLE_URL);
     if (style) {
       for (const src of Object.values(style.sources || {})) {
         if (src.url?.startsWith('pmtiles://')) {
@@ -1178,7 +1734,7 @@ async function refreshMapSelectStatus() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   18. SOS (hold 3s)
+   15. SOS (hold 3s)
    ═══════════════════════════════════════════════════════════ */
 const sosBtn = document.getElementById('sosBtn');
 const sosFill = document.getElementById('sosFill');
@@ -1214,14 +1770,13 @@ function triggerSOS() {
   const phone = document.getElementById('emergencyNum').value || '+966550000000';
   if (confirm('🆘 الاتصال بالطوارئ؟\n' + phone)) {
     alert('📞 جاري الاتصال بـ ' + phone);
-    // window.location.href = 'tel:' + phone;
   }
 }
 sosBtn.addEventListener('mousedown', startSOS);
 sosBtn.addEventListener('touchstart', startSOS, { passive: false });
 
 /* ═══════════════════════════════════════════════════════════
-   19. INIT MAIN SCREEN
+   16. INIT MAIN SCREEN
    ═══════════════════════════════════════════════════════════ */
 function initMainScreen() {
   setTimeout(() => { initMap(); }, 150);
@@ -1233,7 +1788,7 @@ function initMainScreen() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   20. BOOT
+   17. BOOT
    ═══════════════════════════════════════════════════════════ */
 window.addEventListener('load', runSplash);
 </script>
